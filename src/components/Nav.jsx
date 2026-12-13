@@ -1,12 +1,17 @@
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { loadQuestionSets } from '../lib/questionSets';
 
-// Un fichier par jeu de questions dans public/docs/ (copie figée des questions :
-// à régénérer si un fichier de src/question-sets/ change).
-export const WORD_DOCS = [
-  { id: 'quizz-rentree-equipes-educatives-2026', label: 'Word : rentrée 2026' },
-  { id: 'quizz-ecoles-enseignement-specialise-2026', label: 'Word : enseignement spécialisé' },
-];
+// Libellés courts ; un nouveau jeu de questions sans libellé affiche son nom complet.
+const LABELS = {
+  'quizz-rentree-equipes-educatives-2026': 'Word : rentrée 2026',
+  'quizz-ecoles-enseignement-specialise-2026': 'Word : enseignement spécialisé',
+};
+
+export const WORD_DOCS = Object.values(loadQuestionSets()).map((set) => ({
+  id: set.id,
+  label: LABELS[set.id] ?? `Word : ${set.nom ?? set.titre}`,
+}));
 
 export function Nav() {
   const { session } = useAuth();

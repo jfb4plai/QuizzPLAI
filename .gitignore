@@ -6,3 +6,6 @@ dist/
 # Dependances et secrets (ajoute 2026-10-04)
 .env.*
 !.env*.example
+
+# Corriges Word generes au build (scripts/generate-docx.mjs)
+public/docs/
