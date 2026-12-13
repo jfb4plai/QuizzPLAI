@@ -12,6 +12,7 @@ import { HostDashboard } from './pages/HostDashboard';
 import { HostHome } from './pages/HostHome';
 import { HostReport } from './pages/HostReport';
 import { HostStableLinks } from './pages/HostStableLinks';
+import { HostCorrige } from './pages/HostCorrige';
 import { Join } from './pages/Join';
 import { JoinBySet } from './pages/JoinBySet';
 
@@ -46,6 +47,14 @@ export function App() {
           element={
             <ProtectedRoute>
               <HostDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/host/corrige/:questionSetId"
+          element={
+            <ProtectedRoute>
+              <HostCorrige />
             </ProtectedRoute>
           }
         />

@@ -13,6 +13,9 @@ export function HostHome() {
           <p style={{ fontSize: '0.85rem' }}>{set.questions.length} questions</p>
           <Link className="plai-btn" to={`/host/dashboard/${set.id}`}>
             Ouvrir le tableau de bord
+          </Link>{' '}
+          <Link className="plai-btn" to={`/host/corrige/${set.id}`}>
+            Voir le corrigé
           </Link>
         </div>
       ))}
