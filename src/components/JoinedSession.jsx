@@ -5,6 +5,7 @@ import { getQuestionSet } from '../lib/questionSets';
 import { QuestionDisplay } from './QuestionDisplay';
 import { AnswerButtons } from './AnswerButtons';
 import { RevealedAnswers } from './RevealedAnswers';
+import { Conclusion } from './Conclusion';
 
 function votedKey(sessionId, questionIndex) {
   return `quizz_voted_${sessionId}_${questionIndex}`;
@@ -32,7 +33,12 @@ export function JoinedSession({ sessionId }) {
     return <div className="plai-section">La session va commencer…</div>;
   }
   if (session.statut === 'terminee') {
-    return <div className="plai-section">Merci pour votre participation !</div>;
+    return (
+      <div className="plai-section">
+        <p>Merci pour votre participation !</p>
+        <Conclusion />
+      </div>
+    );
   }
 
   const questionSet = getQuestionSet(session.question_set_id);

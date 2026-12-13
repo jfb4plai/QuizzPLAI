@@ -7,6 +7,7 @@ import { getQuestionSet } from '../lib/questionSets';
 import { QRCodeBlock } from '../components/QRCodeBlock';
 import { QuestionDisplay } from '../components/QuestionDisplay';
 import { ResultBars } from '../components/ResultBars';
+import { Conclusion } from '../components/Conclusion';
 
 export function HostSession() {
   const { id } = useParams();
@@ -125,6 +126,7 @@ export function HostSession() {
     <div className="plai-section">
       <h1 style={{ textAlign: 'center' }}>{session.nom}</h1>
       {isLive && <QRCodeBlock url={joinUrl} />}
+      {session.statut === 'terminee' && <Conclusion />}
       <QuestionDisplay
         titre={questionSet.titre}
         questionIndex={displayIndex}
