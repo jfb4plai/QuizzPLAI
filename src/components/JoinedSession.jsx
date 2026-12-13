@@ -4,6 +4,7 @@ import { useSessionRealtime } from '../hooks/useSessionRealtime';
 import { getQuestionSet } from '../lib/questionSets';
 import { QuestionDisplay } from './QuestionDisplay';
 import { AnswerButtons } from './AnswerButtons';
+import { RevealedAnswers } from './RevealedAnswers';
 
 function votedKey(sessionId, questionIndex) {
   return `quizz_voted_${sessionId}_${questionIndex}`;
@@ -76,7 +77,16 @@ export function JoinedSession({ sessionId }) {
         totalQuestions={questionSet.questions.length}
         situation={currentQuestion.situation}
       />
-      {voted ? (
+      {session.revealed ? (
+        // Plus de vote possible une fois la réponse montrée.
+        <RevealedAnswers
+          options={displayOptions}
+          correctIndices={optionOrder
+            .map((orig, pos) => (currentQuestion.bonnes_reponses.includes(orig) ? pos : -1))
+            .filter((pos) => pos !== -1)}
+          explication={currentQuestion.explication}
+        />
+      ) : voted ? (
         <p className="plai-success">Réponse enregistrée — en attente de la suite.</p>
       ) : (
         <>
