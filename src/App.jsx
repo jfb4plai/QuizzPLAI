@@ -11,6 +11,7 @@ import { HostSession } from './pages/HostSession';
 import { HostDashboard } from './pages/HostDashboard';
 import { HostHome } from './pages/HostHome';
 import { HostReport } from './pages/HostReport';
+import { HostResults } from './pages/HostResults';
 import { HostStableLinks } from './pages/HostStableLinks';
 import { HostCorrige } from './pages/HostCorrige';
 import { Join } from './pages/Join';
@@ -71,6 +72,14 @@ export function App() {
           element={
             <ProtectedRoute>
               <HostSession />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/host/results/:id"
+          element={
+            <ProtectedRoute>
+              <HostResults />
             </ProtectedRoute>
           }
         />

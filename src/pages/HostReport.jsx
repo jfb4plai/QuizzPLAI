@@ -8,6 +8,7 @@ import { loadQuestionSets } from '../lib/questionSets';
 import { buildQuestionAnalysisRows } from '../lib/questionAnalysis';
 import { downloadQuestionAnalysisXlsx } from '../lib/exportXlsx';
 import { friendlyFetchError } from '../lib/supabaseErrorMessage';
+import { fetchAllRows } from '../lib/fetchAll';
 
 export function HostReport() {
   const { session: authSession } = useAuth();
@@ -23,9 +24,9 @@ export function HostReport() {
   async function handleExportXlsx() {
     setExporting(true);
     setExportError(null);
-    const { data, error: fetchError } = await supabase
-      .from('quizz_responses')
-      .select('question_index, choice, quizz_sessions(nom, question_set_id)');
+    const { data, error: fetchError } = await fetchAllRows(() =>
+      supabase.from('quizz_responses').select('question_index, choice, quizz_sessions(nom, question_set_id)').order('id')
+    );
 
     if (fetchError) {
       console.error('quizz_responses export fetch error', fetchError);
@@ -125,6 +126,7 @@ export function HostReport() {
                 <th style={{ textAlign: 'left', borderBottom: '1px solid var(--border)', padding: '0.5rem' }}>Statut</th>
                 <th style={{ textAlign: 'left', borderBottom: '1px solid var(--border)', padding: '0.5rem' }}>QR code</th>
                 <th style={{ textAlign: 'left', borderBottom: '1px solid var(--border)', padding: '0.5rem' }}>Réponses</th>
+                <th className="no-print" style={{ textAlign: 'left', borderBottom: '1px solid var(--border)', padding: '0.5rem' }}>Résultats</th>
               </tr>
             </thead>
             <tbody>
@@ -143,6 +145,9 @@ export function HostReport() {
                   </td>
                   <td style={{ padding: '0.5rem', borderBottom: '1px solid var(--border)' }}>
                     {s.quizz_responses?.[0]?.count ?? 0}
+                  </td>
+                  <td className="no-print" style={{ padding: '0.5rem', borderBottom: '1px solid var(--border)' }}>
+                    <Link to={`/host/results/${s.id}`}>Voir et exporter</Link>
                   </td>
                 </tr>
               ))}

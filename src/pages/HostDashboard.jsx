@@ -114,6 +114,9 @@ export function HostDashboard() {
                     <span style={{ color: 'var(--text3)' }}> — créé par {s.created_by_email}</span>
                   )}
                 </Link>
+                <Link className="plai-btn" to={`/host/results/${s.id}`}>
+                  Résultats
+                </Link>
                 {(isOwn || isAdmin) && (
                   <button
                     type="button"

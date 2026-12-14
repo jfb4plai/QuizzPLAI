@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
+import { useAuth } from '../contexts/AuthContext';
 import { useSessionRealtime } from '../hooks/useSessionRealtime';
 import { useResponseCounts } from '../hooks/useResponseCounts';
 import { useParticipantCount } from '../hooks/useParticipantPresence';
@@ -16,6 +17,7 @@ export function HostSession() {
   const { session, loading, error } = useSessionRealtime(id);
   const [actionError, setActionError] = useState(null);
   const participants = useParticipantCount(id);
+  const { session: authSession } = useAuth();
 
   if (loading) return <div className="plai-section">Chargement…</div>;
   if (error || !session) return <div className="plai-section plai-error">Session introuvable.</div>;
@@ -145,9 +147,15 @@ export function HostSession() {
         <>
           {actionError && <p className="plai-error">{actionError}</p>}
           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', margin: '0.75rem 0' }}>
-            <button className="plai-btn" type="button" onClick={reopen}>
-              Revenir à la dernière question
-            </button>
+            {/* La base refuse (sans erreur) la modification d'une session d'un autre agent. */}
+            {session.created_by === authSession.user.id && (
+              <button className="plai-btn" type="button" onClick={reopen}>
+                Revenir à la dernière question
+              </button>
+            )}
+            <Link className="plai-btn" to={`/host/results/${session.id}`}>
+              Résultats de la session
+            </Link>
             <Link className="plai-btn" to={`/host/dashboard/${questionSet.id}`}>
               Sessions de ce quiz
             </Link>
