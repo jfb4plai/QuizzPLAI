@@ -27,3 +27,8 @@ export function sessionFilename({ nom, date_session }) {
     .replace(/^-|-$/g, '');
   return `quizzplai-${slug || 'session'}-${date_session}.xlsx`;
 }
+
+/** Titre du document à l'impression : le navigateur le reprend comme nom du PDF. */
+export function printTitle({ nom, date_session }) {
+  return `Quizz ${nom.trim()} ${date_session.split('-').reverse().join('-')}`;
+}

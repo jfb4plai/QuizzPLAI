@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildSessionResults, sessionFilename } from './sessionResults';
+import { buildSessionResults, sessionFilename, printTitle } from './sessionResults';
 
 const questionSet = {
   reponses_possibles: ['Oui', 'Non', 'Parfois'],
@@ -33,5 +33,11 @@ describe('sessionFilename', () => {
   it('nomme le fichier d\'après l\'école et la date', () => {
     expect(sessionFilename({ nom: 'École de Chaudfontaine', date_session: '2026-12-14' }))
       .toBe('quizzplai-ecole-de-chaudfontaine-2026-12-14.xlsx');
+  });
+});
+
+describe('printTitle', () => {
+  it('propose « Quizz, session, date » comme nom du PDF', () => {
+    expect(printTitle({ nom: 'HEL', date_session: '2026-12-14' })).toBe('Quizz HEL 14-12-2026');
   });
 });

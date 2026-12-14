@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import { ResultBars } from '../components/ResultBars';
 import { loadQuestionSets } from '../lib/questionSets';
-import { buildSessionResults, sessionFilename } from '../lib/sessionResults';
+import { buildSessionResults, sessionFilename, printTitle } from '../lib/sessionResults';
 import { buildQuestionAnalysisRows } from '../lib/questionAnalysis';
 import { downloadQuestionAnalysisXlsx } from '../lib/exportXlsx';
 import { fetchAllRows } from '../lib/fetchAll';
@@ -39,6 +39,16 @@ export function HostResults() {
       cancelled = true;
     };
   }, [id]);
+
+  // Vaut pour le bouton « Imprimer » comme pour Ctrl/Cmd+P.
+  useEffect(() => {
+    if (!data) return;
+    const previous = document.title;
+    document.title = printTitle(data.session);
+    return () => {
+      document.title = previous;
+    };
+  }, [data]);
 
   if (error) return <div className="plai-section plai-error">{error}</div>;
   if (!data) return <div className="plai-section">Chargement…</div>;
