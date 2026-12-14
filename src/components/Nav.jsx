@@ -1,4 +1,4 @@
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { loadQuestionSets } from '../lib/questionSets';
 
@@ -23,7 +23,8 @@ export function Nav() {
     <nav className="plai-nav" style={{ height: 'auto', minHeight: '52px', flexWrap: 'wrap', gap: '0.5rem' }}>
       <div className="plai-nav-actions">
         <img src="/plai-logo.jpg" alt="Logo PLAI" width={82} height={32} />
-        <span>QuizzPLAI</span>
+        {/* Retour à l'accueil pour l'animateur ; les participants n'ont pas de compte. */}
+        {session ? <Link className="plai-nav-link" to="/host/dashboard">QuizzPLAI</Link> : <span>QuizzPLAI</span>}
       </div>
       {showDocs && (
         <div className="plai-nav-actions" style={{ flexWrap: 'wrap' }}>

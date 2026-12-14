@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../supabaseClient';
 import { useSessionRealtime } from '../hooks/useSessionRealtime';
+import { useAnnouncePresence } from '../hooks/useParticipantPresence';
+import { readLocal, writeLocal } from '../lib/participantStorage';
 import { getQuestionSet } from '../lib/questionSets';
 import { QuestionDisplay } from './QuestionDisplay';
 import { AnswerButtons } from './AnswerButtons';
@@ -21,10 +23,11 @@ export function JoinedSession({ sessionId }) {
   const [voted, setVoted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [voteError, setVoteError] = useState(null);
+  useAnnouncePresence(sessionId);
 
   useEffect(() => {
     if (!session) return;
-    setVoted(!!sessionStorage.getItem(votedKey(session.id, session.current_question_index)));
+    setVoted(!!readLocal(votedKey(session.id, session.current_question_index)));
   }, [session?.id, session?.current_question_index]);
 
   if (loading || !session) return <div className="plai-section">Chargement…</div>;
@@ -70,7 +73,7 @@ export function JoinedSession({ sessionId }) {
       setSubmitting(false);
       return;
     }
-    sessionStorage.setItem(votedKey(session.id, displayIndex), '1');
+    writeLocal(votedKey(session.id, displayIndex), '1');
     setVoted(true);
     setSubmitting(false);
   }

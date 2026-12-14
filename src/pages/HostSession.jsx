@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import { useSessionRealtime } from '../hooks/useSessionRealtime';
 import { useResponseCounts } from '../hooks/useResponseCounts';
+import { useParticipantCount } from '../hooks/useParticipantPresence';
+import { isDistributionVisible } from '../lib/distributionVisibility';
 import { getQuestionSet } from '../lib/questionSets';
 import { QRCodeBlock } from '../components/QRCodeBlock';
 import { QuestionDisplay } from '../components/QuestionDisplay';
@@ -13,6 +15,7 @@ export function HostSession() {
   const { id } = useParams();
   const { session, loading, error } = useSessionRealtime(id);
   const [actionError, setActionError] = useState(null);
+  const participants = useParticipantCount(id);
 
   if (loading) return <div className="plai-section">Chargement…</div>;
   if (error || !session) return <div className="plai-section plai-error">Session introuvable.</div>;
@@ -96,6 +99,15 @@ export function HostSession() {
     if (error) setActionError('Action impossible. Réessayez.');
   }
 
+  async function reopen() {
+    setActionError(null);
+    const { error } = await supabase
+      .from('quizz_sessions')
+      .update({ statut: 'en_cours' })
+      .eq('id', session.id);
+    if (error) setActionError('Action impossible. Réessayez.');
+  }
+
   if (session.statut === 'en_attente') {
     return (
       <div className="plai-section">
@@ -104,6 +116,9 @@ export function HostSession() {
         {!questionSet.stableJoin && (
           <p>Code de session : <strong>{session.code}</strong></p>
         )}
+        <p style={{ fontSize: '1.4rem', textAlign: 'center' }} aria-live="polite">
+          <strong>{participants}</strong> participant{participants !== 1 ? 's' : ''} connecté{participants !== 1 ? 's' : ''}
+        </p>
         {actionError && <p className="plai-error">{actionError}</p>}
         <button className="plai-btn" type="button" onClick={startSession}>
           Démarrer la session
@@ -126,7 +141,23 @@ export function HostSession() {
     <div className="plai-section">
       <h1 style={{ textAlign: 'center' }}>{session.nom}</h1>
       {isLive && <QRCodeBlock url={joinUrl} />}
-      {session.statut === 'terminee' && <Conclusion />}
+      {session.statut === 'terminee' && (
+        <>
+          {actionError && <p className="plai-error">{actionError}</p>}
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', margin: '0.75rem 0' }}>
+            <button className="plai-btn" type="button" onClick={reopen}>
+              Revenir à la dernière question
+            </button>
+            <Link className="plai-btn" to={`/host/dashboard/${questionSet.id}`}>
+              Sessions de ce quiz
+            </Link>
+            <Link className="plai-btn" to="/host/dashboard">
+              Accueil
+            </Link>
+          </div>
+          <Conclusion />
+        </>
+      )}
       <QuestionDisplay
         titre={questionSet.titre}
         questionIndex={displayIndex}
@@ -134,6 +165,8 @@ export function HostSession() {
         situation={currentQuestion.situation}
       />
       <LiveResults
+        key={displayIndex}
+        participants={participants}
         sessionId={session.id}
         origQuestionIndex={origQuestionIndex}
         optionOrder={optionOrder}
@@ -183,7 +216,31 @@ export function HostSession() {
   );
 }
 
-function LiveResults({ sessionId, origQuestionIndex, optionOrder, options, revealed, correctIndices }) {
+// Remontée à chaque question (key) : le choix de l'animateur et les compteurs repartent à zéro.
+function LiveResults({ sessionId, origQuestionIndex, optionOrder, options, revealed, correctIndices, participants }) {
   const counts = useResponseCounts(sessionId, origQuestionIndex, optionOrder);
-  return <ResultBars options={options} counts={counts} revealed={revealed} correctIndices={correctIndices} />;
+  const [choice, setChoice] = useState(null);
+  const responses = counts.reduce((sum, c) => sum + c, 0);
+  const visible = isDistributionVisible({ choice, revealed, responses, participants });
+
+  return (
+    <>
+      <ResultBars
+        options={options}
+        counts={counts}
+        participants={participants}
+        showCounts={visible}
+        revealed={revealed}
+        correctIndices={correctIndices}
+      />
+      <button
+        className="plai-btn-ghost"
+        type="button"
+        style={{ fontSize: '16px', minHeight: '44px', marginBottom: '0.75rem' }}
+        onClick={() => setChoice(!visible)}
+      >
+        {visible ? 'Masquer la répartition' : 'Afficher la répartition'}
+      </button>
+    </>
+  );
 }

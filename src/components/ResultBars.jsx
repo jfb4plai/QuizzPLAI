@@ -1,7 +1,13 @@
 const LABELS = ['A', 'B', 'C'];
 
-export function ResultBars({ options, counts, revealed, correctIndices }) {
+export function ResultBars({ options, counts, participants, showCounts, revealed, correctIndices }) {
   const total = counts.reduce((sum, c) => sum + c, 0);
+
+  // « 3 réponses sur 12 » n'a de sens que si tous les votants ont été comptés.
+  const outOf = participants >= total && participants > 0 ? participants : null;
+  const summary = outOf
+    ? `${total} réponse${total > 1 ? 's' : ''} sur ${outOf} participant${outOf !== 1 ? 's' : ''}`
+    : `${total} réponse${total > 1 ? 's' : ''}`;
 
   return (
     <div className="plai-card">
@@ -49,8 +55,9 @@ export function ResultBars({ options, counts, revealed, correctIndices }) {
                   </span>
                 )}
               </span>
-              <span>{counts[i]} ({pct}%)</span>
+              {showCounts && <span>{counts[i]} ({pct}%)</span>}
             </div>
+            {showCounts && (
             <div style={{ background: 'var(--border)', borderRadius: '4px', height: '12px', marginTop: '0.25rem' }}>
               <div
                 style={{
@@ -62,10 +69,21 @@ export function ResultBars({ options, counts, revealed, correctIndices }) {
                 }}
               />
             </div>
+            )}
           </div>
         );
       })}
-      <p style={{ fontSize: '0.85rem', color: 'var(--text3)' }}>{total} réponse{total !== 1 ? 's' : ''}</p>
+      {showCounts ? (
+        <p style={{ fontSize: '0.85rem', color: 'var(--text3)' }}>{summary}</p>
+      ) : (
+        <div aria-live="polite" style={{ textAlign: 'center' }}>
+          <p style={{ fontSize: '1.6rem', fontWeight: 'bold', margin: '0.5rem 0' }}>{summary}</p>
+          {outOf && (
+            <progress value={total} max={outOf} aria-label={summary} style={{ width: '100%', height: '16px', accentColor: '#0f6e56' }} />
+          )}
+          <p style={{ fontSize: '1rem', color: 'var(--text2)', margin: '0.25rem 0 0' }}>Répartition masquée</p>
+        </div>
+      )}
     </div>
   );
 }
